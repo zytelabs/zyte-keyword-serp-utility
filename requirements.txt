@@ -1,0 +1,3 @@
+zyte-api
+pandas
+python-dotenv
