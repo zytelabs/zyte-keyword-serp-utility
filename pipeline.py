@@ -93,11 +93,20 @@ async def run(queries, countries, max_results, output_file):
 def main():
     parser = argparse.ArgumentParser(description="SERP Atlas — Zyte /search pipeline")
     parser.add_argument("--queries", nargs="+", default=QUERIES)
+    parser.add_argument("--countries", nargs="+", default=None,
+                        help="Country codes to include, e.g. US DE JP (default: all from config.py)")
+    parser.add_argument("--max-results", type=int, default=MAX_RESULTS,
+                        help="Results per query/country (multiple of 10, max 100)")
     parser.add_argument("--output", default=OUTPUT_FILE)
     args = parser.parse_args()
 
+    countries = (
+        [c for c in COUNTRIES if c[0] in args.countries]
+        if args.countries else COUNTRIES
+    )
+
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
-    asyncio.run(run(args.queries, COUNTRIES, MAX_RESULTS, args.output))
+    asyncio.run(run(args.queries, countries, args.max_results, args.output))
     print(f"\nDone. Output: {args.output}")
 
 
